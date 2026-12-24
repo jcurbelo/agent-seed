@@ -25,7 +25,7 @@ The `/learn` skill can detect gaps and propose new agents via PR.
 You can also create agents manually:
 
 1. Create `.claude/agents/<name>.md`
-2. Add YAML frontmatter: `model`, `tools`, `permissionMode` (required)
+2. Add YAML frontmatter: `name`, `description`, `model`, `tools`, `permissionMode` (required)
 3. Add the agent to this routing table
 4. Run `scripts/check-markdown-policy.sh` to validate
 
@@ -40,11 +40,13 @@ tools:                        # Allowed tools list
   - Read
   - Write
   - Edit
-permissionMode: default       # default | bypassPermissions
+permissionMode: default       # default | acceptEdits
 maxTurns: 10                  # Max conversation turns
-memory: project               # Optional: persist learnings
 ---
 ```
+
+Don't use `bypassPermissions`: it lets an agent run commands without asking.
+Don't use `memory:`: learnings belong in `memory/`, where every tool can read them.
 
 ## Model Tiering Guide
 

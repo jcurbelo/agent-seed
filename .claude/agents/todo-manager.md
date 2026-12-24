@@ -8,7 +8,7 @@ tools:
   - Edit
   - Glob
   - Bash
-permissionMode: bypassPermissions
+permissionMode: acceptEdits
 maxTurns: 8
 ---
 

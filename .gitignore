@@ -17,3 +17,7 @@ Thumbs.db
 *.pem
 *.key
 credentials.json
+
+# Per-machine settings
+.claude/settings.local.json
+CLAUDE.local.md

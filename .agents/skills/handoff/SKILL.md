@@ -1,4 +1,5 @@
 ---
+name: handoff
 description: Compact the current conversation into a handoff document so a fresh agent can continue the work. Use when the conversation is approaching context limits or you want to hand off to a new session.
 argument-hint: "What will the next session be used for?"
 ---
@@ -69,4 +70,4 @@ chore: handoff <YYYY-MM-DD> <slug>
 
 ---
 
-*Adapted from [mattpocock/skills/productivity/handoff](https://github.com/mattpocock/skills/blob/main/skills/productivity/handoff/SKILL.md). See `memory/external-skill-sources.md` for full attribution.*
+*Adapted from [mattpocock/skills](https://github.com/mattpocock/skills/blob/b8be62ffacb0118fa3eaa29a0923c87c8c11985c/skills/productivity/handoff/SKILL.md) (MIT). See `THIRD_PARTY.md`.*

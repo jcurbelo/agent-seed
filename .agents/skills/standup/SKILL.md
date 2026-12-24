@@ -1,4 +1,5 @@
 ---
+name: standup
 description: Morning standup - scan todos from yesterday, plan today. Run every morning to start the day.
 ---
 
@@ -6,7 +7,7 @@ description: Morning standup - scan todos from yesterday, plan today. Run every 
 
 ## Step 0: Pull Latest
 
-Before anything else, pull the latest from main:
+If the repo has a remote, pull the latest first:
 ```
 git pull origin main
 ```
@@ -23,7 +24,7 @@ If integration agents are available (check `.claude/agents/index.md`), also scan
 4. **Issue Tracker** (if tracker agent exists): Pull recently updated issues.
 5. **Messages** (if slack-reader agent exists): Check for mentions and DMs.
 
-Run available scans in parallel using the Task tool.
+Run available scans in parallel if your tool has subagents, otherwise one after another.
 
 ## Step 2: Reconcile
 

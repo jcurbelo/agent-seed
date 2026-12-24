@@ -1,4 +1,5 @@
 ---
+name: setup
 description: Interactive setup wizard. Personalizes your agent-seed with voice, context, agents, and integrations. Run this first.
 ---
 
@@ -13,9 +14,12 @@ Check what's available:
 
 1. **git** — run `git --version`. If missing, stop and tell the user to install git.
 2. **gh CLI** — run `gh --version`.
-   - If installed: "I'll create PRs for all changes so you can review them."
-   - If not: "No worries! I'll commit changes directly. You can install the GitHub CLI later if you want PR-based workflows: https://cli.github.com"
-3. **Detect LLM tool** — check which tool is running (Claude Code, Cursor, etc.) and note it for context.
+   - If installed and `git remote` shows a remote: "I'll create PRs for all changes so you can review them."
+   - Otherwise: "No worries! I'll commit changes directly. For PRs later, install the GitHub CLI (https://cli.github.com) and put the repo on GitHub, as private."
+3. **Own copy** — run `git remote -v`. If `origin` is still `jcurbelo/agent-seed`, this is a clone of the public template. Stop, and offer to disconnect it with `git remote remove origin` before you go on.
+4. **Privacy** — if there is a remote, run `gh repo view --json visibility`, or ask the user if you can't. If the repo is public, stop: "This repo is public, and setup is about to save personal details in it. Make it private first (Settings, Danger Zone), then run setup again." Go on only if the user says public is what they want.
+5. **Detect LLM tool** — check which tool is running (Claude Code, Codex, Gemini CLI, etc.) and note it for context.
+6. **Clear out seed-only files** — if `.github/clear-seed.sh` exists, run `bash .github/clear-seed.sh`. It deletes the changelog, contributing rules, and checks that only the public template needs. Don't delete them by hand.
 
 ## Step 1: Identity
 
@@ -73,7 +77,7 @@ Based on the user's role, suggest a starter set of agents:
 Ask: "Based on your role as [X], I'd suggest these agents: [list]. Want me to add any of these? Or describe what else you need and I'll create a custom agent."
 
 For each selected agent:
-1. Create the agent `.md` file with proper frontmatter
+1. Create the agent `.md` file in `.claude/agents/` with proper frontmatter. Use `permissionMode: default`, or `acceptEdits` if it only writes files here. Never `bypassPermissions`
 2. Add it to `.claude/agents/index.md` routing table
 
 ## Step 4: Integrations (Optional)
@@ -98,13 +102,13 @@ For each selected integration:
 2. Update `memory/MEMORY.md` with basic profile info
 3. Validate everything: run `scripts/check-markdown-policy.sh`
 
-If gh CLI is available:
+If the gh CLI is available and there is a GitHub remote:
 1. Create branch: `feat/initial-setup`
 2. Stage all generated files
 3. Commit: "feat: initial agent-seed setup"
 4. Push and create PR with summary of what was configured
 
-If no gh CLI:
+Otherwise:
 1. Stage all generated files
 2. Commit: "feat: initial agent-seed setup"
 3. Tell the user what was created

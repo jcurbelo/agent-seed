@@ -18,7 +18,7 @@ This folder contains everything the AI needs to know about you. It's populated b
 
 ## How It's Used
 
-1. LLM agents read `CLAUDE.md` first, then this index
+1. LLM agents read `AGENTS.md` first, then this index
 2. Based on the task, they follow links to relevant detail pages
 3. The reflection agent updates these files after meaningful sessions
 4. The `/learn` skill validates and evolves them periodically

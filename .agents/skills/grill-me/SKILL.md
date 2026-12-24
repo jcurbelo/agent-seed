@@ -1,4 +1,5 @@
 ---
+name: grill-me
 description: Interview the user relentlessly about a plan or design until reaching shared understanding, resolving each branch of the decision tree. Use when the user wants to stress-test a plan, says "grill me", or before any multi-step task where the path is ambiguous.
 ---
 
@@ -41,4 +42,4 @@ After grilling concludes, write a brief recap so the decisions don't evaporate:
 
 ---
 
-*Adapted from [mattpocock/skills/productivity/grill-me](https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md). See `memory/external-skill-sources.md`.*
+*Adapted from [mattpocock/skills](https://github.com/mattpocock/skills/blob/b8be62ffacb0118fa3eaa29a0923c87c8c11985c/skills/productivity/grill-me/SKILL.md) (MIT). See `THIRD_PARTY.md`.*

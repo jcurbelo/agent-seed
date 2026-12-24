@@ -1,4 +1,5 @@
 ---
+name: review
 description: Quick review. Scan available sources for anything needing attention. Good for mid-day check-ins.
 ---
 
