@@ -1,4 +1,5 @@
 ---
+name: eod
 description: End of day wrap-up. Review completed work, capture learnings, update memory, prep tomorrow.
 ---
 

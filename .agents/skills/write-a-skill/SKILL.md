@@ -1,5 +1,6 @@
 ---
-description: Create new skills for this agent-seed install with proper frontmatter, progressive disclosure, and conventions (size limits, index updates, voice integration). Use when the user wants to create, write, or build a new skill in `.claude/skills/`.
+name: write-a-skill
+description: Create new skills for this agent-seed install with proper frontmatter, progressive disclosure, and conventions (size limits, index updates, voice integration). Use when the user wants to create, write, or build a new skill in `.agents/skills/`.
 ---
 
 # /write-a-skill - Skill Authoring
@@ -26,14 +27,14 @@ Use this when the user has a recurring task that deserves its own slash command.
    - Should any section be more / less detailed?
 
 4. **Wire it up:**
-   - Add the new skill to the `## Skills` list in `README.md`
-   - If a `.claude/skills/index.md` exists, add an entry there too
+   - Set `name` to the folder's name. Codex and Gemini CLI need it to find the skill
+   - Add the command to the "Start using it" list in `README.md`
    - Validate with `scripts/check-markdown-policy.sh`
 
 ## Skill Structure
 
 ```
-.claude/skills/skill-name/
+.agents/skills/skill-name/
 ├── SKILL.md           # Main instructions (required)
 ├── REFERENCE.md       # Detailed docs (only if SKILL.md > 150 lines)
 ├── EXAMPLES.md        # Usage examples (only if needed)
@@ -45,6 +46,7 @@ Use this when the user has a recurring task that deserves its own slash command.
 
 ```md
 ---
+name: skill-name
 description: Brief description of capability. Use when [specific user triggers — their own phrasing].
 ---
 
@@ -72,10 +74,10 @@ What the skill produces (file path, draft, summary).
 These differ from generic skills — apply them:
 
 - **Description** — must include "Use when [specific triggers]". This is the only thing the model sees when deciding to load the skill. Use the user's actual phrasing.
-- **Model tiering** — if the skill dispatches agents, declare model in the agent definition (`haiku` for simple lookups, `sonnet` for analysis / coding, `opus` for orchestration / complex reasoning). See `CLAUDE.md` § Model Tiering.
+- **Model tiering** — if the skill dispatches agents, declare model in the agent definition (`haiku` for simple lookups, `sonnet` for analysis / coding, `opus` for orchestration / complex reasoning). See `AGENTS.md` § Model Tiering.
 - **Parallel dispatch** — when multiple agents are independent, launch them in a single message with multiple tool calls. Never sequentially.
 - **Output location** — drafts and notes go inside the repo (`todos/YYYY-MM-DD/`, `handoffs/`, or a skill-specific dir). Never `/tmp`.
-- **File size limits** — skills under 150 lines (link reference files if larger). Enforced by `scripts/check-markdown-policy.sh`.
+- **File size limits** — aim for under 150 lines and link reference files if larger. `scripts/check-markdown-policy.sh` fails a skill over 250.
 - **Voice** — anything user-facing (drafted messages, PRs, emails) follows `context/voice/index.md` and `context/voice/patterns.md`. Skills should reference those files, not duplicate the voice rules.
 - **Index pattern** — if the skill produces files in a new folder, follow the `index.md` + detail pages convention.
 
@@ -110,6 +112,7 @@ The description is **the only thing the model sees** when deciding which skill t
 
 After drafting, verify:
 
+- [ ] `name` matches the folder
 - [ ] Description includes specific triggers ("Use when...")
 - [ ] SKILL.md under 150 lines (link reference files if larger)
 - [ ] No time-sensitive info (dates, "currently", "as of...")
@@ -117,9 +120,9 @@ After drafting, verify:
 - [ ] Concrete examples included
 - [ ] References to `context/`, `memory/`, and `.claude/rules/` where relevant — don't duplicate
 - [ ] Output paths are inside the repo (never `/tmp`)
-- [ ] README.md `## Skills` list updated
+- [ ] README.md "Start using it" list updated
 - [ ] `scripts/check-markdown-policy.sh` passes
 
 ---
 
-*Adapted from [mattpocock/skills/productivity/write-a-skill](https://github.com/mattpocock/skills/blob/main/skills/productivity/write-a-skill/SKILL.md). See `memory/external-skill-sources.md`.*
+*Adapted from [mattpocock/skills](https://github.com/mattpocock/skills/blob/b8be62ffacb0118fa3eaa29a0923c87c8c11985c/skills/productivity/write-a-skill/SKILL.md) (MIT). See `THIRD_PARTY.md`.*

@@ -1,4 +1,5 @@
 ---
+name: update-todos
 description: Interactive todo review. Walk through open items, get status updates, update the file.
 ---
 

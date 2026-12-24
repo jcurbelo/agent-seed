@@ -1,4 +1,5 @@
 ---
+name: caveman
 description: Ultra-compressed communication mode. Cuts token usage ~75% by dropping filler, articles, and pleasantries while keeping full technical accuracy. Use when the user says "caveman mode", "be brief", "less tokens", or invokes /caveman.
 ---
 
@@ -53,4 +54,4 @@ Example — destructive op:
 
 ---
 
-*Adapted from [mattpocock/skills/productivity/caveman](https://github.com/mattpocock/skills/blob/main/skills/productivity/caveman/SKILL.md). See `memory/external-skill-sources.md`.*
+*Adapted from [mattpocock/skills](https://github.com/mattpocock/skills/blob/b8be62ffacb0118fa3eaa29a0923c87c8c11985c/skills/productivity/caveman/SKILL.md) (MIT). See `THIRD_PARTY.md`.*

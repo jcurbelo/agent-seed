@@ -1,0 +1,18 @@
+name: Seed stays blank
+
+# Only for the public agent-seed repo. /setup deletes this file from your own copy.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.repository == 'jcurbelo/agent-seed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./.github/check-seed.sh

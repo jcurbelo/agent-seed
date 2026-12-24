@@ -2,37 +2,21 @@
 set -euo pipefail
 
 # Markdown policy checker for agent-seed.
-# Enforces size limits, frontmatter requirements, index linking, and todo schema.
+# Enforces size limits, frontmatter, index linking, relative links, todo schema, and no secrets.
 # Run locally or in CI: ./scripts/check-markdown-policy.sh
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 errors=0
-warnings=0
 
 error() {
   printf 'ERROR: %s\n' "$1"
   errors=$((errors + 1))
 }
 
-warn() {
-  printf 'WARN: %s\n' "$1"
-  warnings=$((warnings + 1))
-}
-
 section() {
   printf '\n[%s]\n' "$1"
-}
-
-# ---------------------------------------------------------------------------
-# Tooling check
-# ---------------------------------------------------------------------------
-require_tooling() {
-  if ! command -v grep >/dev/null 2>&1; then
-    printf 'ERROR: grep is required to run this checker.\n'
-    exit 2
-  fi
 }
 
 # ---------------------------------------------------------------------------
@@ -43,15 +27,11 @@ check_size_limits() {
 
   local file lines limit
 
-  # Context and memory files
   while IFS= read -r file; do
     lines="$(wc -l < "$file" | tr -d ' ')"
 
-    # Check frontmatter for max_lines override
-    limit=""
-    if head -1 "$file" | grep -q '^---'; then
-      limit="$(sed -n '2,/^---$/p' "$file" | sed '$d' | grep '^max_lines:' | head -1 | awk '{print $2}' || true)"
-    fi
+    # max_lines in frontmatter overrides the defaults
+    limit="$(frontmatter "$file" | awk '$1 == "max_lines:" && !seen++ {print $2}')"
 
     # Default limits by type
     if [[ -z "$limit" ]]; then
@@ -67,36 +47,30 @@ check_size_limits() {
     if (( lines > limit )); then
       error "$file has $lines lines (limit: $limit)"
     fi
-  done < <(find context memory -type f -name '*.md' 2>/dev/null | sort)
+  done < <(find AGENTS.md context memory .agents/skills .claude/agents .claude/rules -type f -name '*.md' 2>/dev/null | sort)
 }
 
 # ---------------------------------------------------------------------------
 # Frontmatter validation
 # ---------------------------------------------------------------------------
+frontmatter() {
+  awk 'NR == 1 && !/^---/ {exit} NR == 1 {next} /^---$/ {exit} {print}' "$1"
+}
+
 has_frontmatter() {
-  head -1 "$1" | grep -q '^---'
+  [[ "$(head -n 1 "$1")" == ---* ]]
 }
 
 has_frontmatter_key() {
-  local file="$1"
-  local key="$2"
-  if ! has_frontmatter "$file"; then
-    return 1
-  fi
-  local fm
-  fm="$(sed -n '2,/^---$/p' "$file" | sed '$d')"
-  if [[ -z "$fm" ]]; then
-    return 1
-  fi
-  printf '%s' "$fm" | grep -q "^${key}:"
+  grep -q "^$2:" <<<"$(frontmatter "$1")"
 }
 
 check_frontmatter() {
   section "Frontmatter"
 
-  local file
+  local file folder key
 
-  # Agents: require model, tools, permissionMode
+  # Agents: Claude Code skips an agent without a name or description
   while IFS= read -r file; do
     # Skip index.md — it's a registry, not an agent definition
     [[ "$(basename "$file")" == "index.md" ]] && continue
@@ -105,14 +79,14 @@ check_frontmatter() {
       error "$file is missing frontmatter entirely"
       continue
     fi
-    for key in model tools permissionMode; do
+    for key in name description model tools permissionMode; do
       if ! has_frontmatter_key "$file" "$key"; then
         error "$file is missing required frontmatter key: $key"
       fi
     done
   done < <(find .claude/agents -type f -name '*.md' 2>/dev/null | sort)
 
-  # Skills: require description
+  # Skills: Codex and Gemini CLI skip a skill without a name or description
   while IFS= read -r file; do
     if ! has_frontmatter "$file"; then
       error "$file is missing frontmatter entirely"
@@ -121,7 +95,11 @@ check_frontmatter() {
     if ! has_frontmatter_key "$file" "description"; then
       error "$file is missing required frontmatter key: description"
     fi
-  done < <(find .claude/skills -type f -name 'SKILL.md' 2>/dev/null | sort)
+    folder="$(basename "$(dirname "$file")")"
+    if ! grep -qx "name: $folder" <<<"$(frontmatter "$file")"; then
+      error "$file needs 'name: $folder' in its frontmatter, the same as its folder"
+    fi
+  done < <(find .agents/skills -type f -name 'SKILL.md' 2>/dev/null | sort)
 
   # Rules: require paths
   while IFS= read -r file; do
@@ -133,6 +111,10 @@ check_frontmatter() {
       error "$file is missing required frontmatter key: paths"
     fi
   done < <(find .claude/rules -type f -name '*.md' 2>/dev/null | sort)
+
+  if [[ ! -e .claude/skills/setup/SKILL.md && -e .agents/skills/setup/SKILL.md ]]; then
+    error ".claude/skills must be a link to ../.agents/skills, or Claude Code finds no skills"
+  fi
 }
 
 # ---------------------------------------------------------------------------
@@ -181,26 +163,50 @@ check_todo_schema() {
 check_index_links() {
   section "Index Linking"
 
-  local file parent basename_file
+  local file name dir index_file
 
   while IFS= read -r file; do
-    # Skip index.md files themselves
-    [[ "$(basename "$file")" == "index.md" ]] && continue
+    name="$(basename "$file")"
+    # Skip the indexes themselves
+    [[ "$name" == "index.md" || "$name" == "MEMORY.md" ]] && continue
     # Skip _template files
-    [[ "$(basename "$file")" == _* ]] && continue
+    [[ "$name" == _* ]] && continue
 
-    # Check if there's a parent index.md in the same directory
-    local dir
     dir="$(dirname "$file")"
-    local index_file="$dir/index.md"
+    index_file="$dir/index.md"
+    [[ "$dir" == "memory" ]] && index_file="memory/MEMORY.md"
 
-    if [[ -f "$index_file" ]]; then
-      basename_file="$(basename "$file")"
-      if ! grep -q "$basename_file" "$index_file"; then
-        warn "$file is not linked from $index_file"
-      fi
+    if [[ ! -f "$index_file" ]]; then
+      error "$file has no index beside it ($index_file)"
+    elif ! grep -qF "($name)" "$index_file"; then
+      error "$file is not linked from $index_file"
     fi
   done < <(find context memory -type f -name '*.md' 2>/dev/null | sort)
+}
+
+# ---------------------------------------------------------------------------
+# Relative links between files must resolve
+# ---------------------------------------------------------------------------
+check_relative_links() {
+  section "Relative Links"
+
+  local file target
+
+  while IFS= read -r file; do
+    while IFS= read -r target; do
+      [[ -e "$(dirname "$file")/$target" ]] || error "$file links to $target, which doesn't exist"
+    done < <(sed '/^```/,/^```/d; s/`[^`]*`//g' "$file" | grep -oE '\]\([^)#[:space:]]+' | cut -c3- | grep -vE '^([a-z]+:|url$)' || true)
+  done < <(find README.md AGENTS.md THIRD_PARTY.md .agents .claude .github context memory -type f -name '*.md' 2>/dev/null | sort)
+}
+
+# ---------------------------------------------------------------------------
+# Secrets
+# ---------------------------------------------------------------------------
+check_secrets() {
+  section "Secrets"
+  if ! ./scripts/find-secrets.sh; then
+    error "remove the secrets above, and replace any key that was ever committed"
+  fi
 }
 
 # ---------------------------------------------------------------------------
@@ -209,15 +215,15 @@ check_index_links() {
 print_summary() {
   section "Summary"
   printf 'Errors: %d\n' "$errors"
-  printf 'Warnings: %d\n' "$warnings"
 }
 
 main() {
-  require_tooling
   check_size_limits
   check_frontmatter
   check_todo_schema
   check_index_links
+  check_relative_links
+  check_secrets
   print_summary
 
   if (( errors > 0 )); then

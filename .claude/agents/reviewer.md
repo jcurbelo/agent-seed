@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Review code for bugs, security issues, and quality. Writes findings to a shared file for the coder to act on.
+description: Review code for bugs, security issues, and quality. Reports findings for the coder to act on.
 model: sonnet
 tools:
   - Read

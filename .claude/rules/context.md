@@ -13,7 +13,7 @@ When updating context or memory files:
 - Respect `max_lines` in frontmatter. Split by topic when files grow.
 - Organize semantically (by topic), not chronologically.
 - Remove or update memories that turn out to be wrong.
-- Don't duplicate what's already in `CLAUDE.md`.
+- Don't duplicate what's already in `AGENTS.md`.
 - Every detail page must be linked from its parent `index.md`.
 - User preferences go in `memory/preferences.md`.
 - Technical insights go in `memory/learnings.md`.

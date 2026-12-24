@@ -1,4 +1,5 @@
 ---
+name: learn
 description: Self-improvement routine. Review memory, prune stale entries, identify gaps, evolve agents. Run weekly or after significant sessions.
 ---
 
@@ -10,7 +11,7 @@ description: Self-improvement routine. Review memory, prune stale entries, ident
 2. All context files: `context/`
 3. All agent definitions: `.claude/agents/`
 4. All scoped rules: `.claude/rules/`
-5. All skills: `.claude/skills/`
+5. All skills: `.agents/skills/`
 
 ## Step 2: Check Improvements Backlog
 
@@ -41,7 +42,7 @@ Make any warranted changes to:
 - Context files (voice, work)
 - Rules (new scopes, updated constraints)
 - Skills (improved workflows)
-- `CLAUDE.md` (if rules need updating)
+- `AGENTS.md` (if rules need updating)
 
 When the gap calls for a brand-new skill (recurring user request with no matching slash command), invoke `/write-a-skill` to scaffold it with the right frontmatter, size limits, and README registration — don't hand-roll the SKILL.md.
 

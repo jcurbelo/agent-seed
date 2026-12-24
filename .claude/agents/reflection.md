@@ -8,9 +8,8 @@ tools:
   - Edit
   - Glob
   - Grep
-permissionMode: bypassPermissions
+permissionMode: acceptEdits
 maxTurns: 15
-memory: project
 ---
 
 # Reflection Agent
